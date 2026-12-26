@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="Ashutosh Omane">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Ashutosh Omane — Video Editor & Motion Designer">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23FFD500'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='21' fill='%23000'>A</text></svg>">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23151619'/><rect x='4' y='8' width='15' height='5' rx='1' fill='%2335507a'/><rect x='12' y='15' width='16' height='5' rx='1' fill='%234b3f72'/><rect x='4' y='22' width='24' height='5' rx='1' fill='%234fd19a'/><path d='M13 2h8l-4 5z' fill='%234aa8ff'/><rect x='16' y='5' width='2' height='25' fill='%234aa8ff'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
@@ -108,6 +108,22 @@ footer{border-top:1px solid var(--line);padding:2.5rem 0;color:var(--muted);}
  .tl-track a{flex:1 1 40%;}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+
+/* spacious layout, original styling */
+:root{--pad:clamp(1.25rem,6vw,6rem);--gap:clamp(1.5rem,3vw,3rem);}
+.wrap{max-width:1560px;margin:0 auto;}
+.hero{padding:clamp(4rem,10vw,9rem) 0 clamp(3rem,7vw,6rem);}
+h1{font-size:clamp(3rem,9vw,8.5rem);}
+.timeline{margin-top:clamp(3rem,6vw,5rem);}
+.section{padding:clamp(5rem,9vw,8rem) 0;}
+.sec-sub{display:none;}
+.track{margin-top:4rem;}
+.track+.track{margin-top:6rem;}
+.category{display:block;}
+.category-text{margin:1.5rem 0 2.5rem;}
+@media(min-width:900px){
+ #longform .clips>article,.client .clips>article{flex-basis:calc((100% - var(--gap))/2);}
+}
 </style>
 </head>
 <body>
@@ -398,6 +414,25 @@ document.querySelectorAll('.wave').forEach(w=>{
     b.style.height=8+40*Math.abs(Math.sin(i*.37)*Math.sin(i*.11+1))+'px';
     w.appendChild(b);
   }
+});
+
+/* Hide frame and motion slots that have no file */
+document.querySelectorAll('.frame-card,.mg-card').forEach(card=>{
+  const media=card.querySelector('img,video');
+  if(!media)return;
+  const drop=()=>{
+    const grid=card.parentElement;
+    card.remove();
+    if(!grid.children.length)grid.closest('.track').remove();
+    const frames=document.getElementById('frames');
+    if(frames&&!frames.querySelector('.track')){
+      frames.remove();
+      document.querySelectorAll('a[href="#frames"]').forEach(a=>(a.closest('li')||a).remove());
+    }
+  };
+  const source=media.querySelector('source');
+  if(source){source.addEventListener('error',drop);if(media.networkState===3)drop();}
+  else{media.addEventListener('error',drop);if(media.complete&&!media.naturalWidth)drop();}
 });
 
 /* ── Lightbox ──────────────────────────────────────────── */
